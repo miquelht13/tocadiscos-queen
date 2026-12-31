@@ -1,0 +1,46 @@
+/* Menú: en el móvil, fundas en una cubeta de discos; en pantallas grandes, una estantería. */
+.shelf { max-width: 1120px; margin: 0 auto; padding: 22px 18px 34px; }
+.shelf h1 { font-size: 30px; line-height: 1.1; font-weight: 780; letter-spacing: -.02em; }
+.shelf > p { margin: 5px 0 0; color: var(--soft); }
+#crate { margin-top: 26px; }
+#crate li { position: relative; }
+#crate a { position: relative; display: block; text-decoration: none; border-radius: 4px; }
+
+.peek { position: absolute; left: 7%; width: 86%; aspect-ratio: 1; top: -25px; transition: transform .35s cubic-bezier(.2,.7,.3,1); }
+.peek-disc { position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 330deg, transparent 0 4%, rgba(255,255,255,.26) 8%, transparent 13%), repeating-radial-gradient(circle, #141416 0 2px, #222225 2px 3px); box-shadow: 0 0 0 1px #000; }
+.peek-label { position: absolute; inset: 32%; }
+.peek-label svg, .cover > svg { display: block; width: 100%; height: 100%; }
+.cover { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 3px;
+  box-shadow: 0 -7px 18px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .35s cubic-bezier(.2,.7,.3,1); }
+.spine { position: absolute; inset: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 17px 16px 0; color: var(--label-ink); }
+.name { font-family: var(--display); font-size: calc(25px * var(--display-scale)); line-height: 1.06; letter-spacing: var(--display-tracking); }
+.year { font-weight: 750; font-size: 14px; font-variant-numeric: tabular-nums; }
+[data-album="a-night-at-the-opera"] .name { font-weight: 700; }
+[data-album="news-of-the-world"] .spine { color: #f1ffe2; }
+[data-album="a-kind-of-magic"] .spine { color: #ffd23f; }
+[data-album="a-kind-of-magic"] .name { transform: translateY(.12em); }
+
+@media (max-width: 759px) {
+  #crate { padding-top: 8px; }
+  /* Cada funda deja asomar solo la parte de arriba de la anterior. */
+  #crate li:not(:last-child) { height: clamp(84px, calc((100svh - 330px) / 5 + 20px), 122px); }
+  #crate li:not(:last-child) a { height: 100%; }
+  #crate a:hover .peek, #crate a:focus-visible .peek { transform: translateY(-9px); }
+  #crate a:focus-visible { outline-offset: -4px; z-index: 1; }
+  #crate a:focus-visible .cover { box-shadow: inset 0 0 0 4px var(--accent); }
+  #crate li:last-child .cover { aspect-ratio: 300 / 230; }
+}
+
+@media (min-width: 760px) {
+  .shelf { padding: 54px 32px 70px; }
+  .shelf h1 { font-size: 46px; }
+  .shelf > p { font-size: 18px; }
+  #crate { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 58px clamp(38px, 6vw, 84px); margin-top: 46px; padding-right: 40px; }
+  .peek { left: 24%; top: 3%; width: 94%; }
+  .peek-disc { background: conic-gradient(from 60deg, transparent 0 3%, rgba(255,255,255,.42) 9%, transparent 16%), repeating-radial-gradient(circle, #1b1b1e 0 2px, #323237 2px 3px); }
+  .cover { box-shadow: 9px 14px 26px rgba(0,0,0,.6), inset 1px 1px 0 rgba(255,255,255,.35); }
+  #crate a:hover .peek, #crate a:focus-visible .peek { transform: translateX(15%) rotate(24deg); }
+  #crate a:hover .cover { transform: translateX(-2%); }
+}
+@media (prefers-reduced-motion: reduce) { .peek, .cover { transition: none; } }

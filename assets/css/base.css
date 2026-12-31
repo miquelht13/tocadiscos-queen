@@ -1,0 +1,29 @@
+/* Común a todas las páginas: tipografías, luz de la sala y ajustes básicos. */
+@font-face { font-family: "Hanken Grotesk"; src: url("../fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; src: url("../fonts/bodoni-moda.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Saira Stencil One"; src: url("../fonts/saira-stencil-one.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Michroma"; src: url("../fonts/michroma.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Limelight"; src: url("../fonts/limelight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Luckiest Guy"; src: url("../fonts/luckiest-guy.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "IM Fell Double Pica"; src: url("../fonts/im-fell-double-pica.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --room: #2a2420; --room-deep: #0c0a09; --light: #ffd9a0; --accent: #f0c674;
+  --text: #f6f1e8; --soft: #cfc6b8;
+  --ui: "Hanken Grotesk", system-ui, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--room-deep); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100svh; color: var(--text); font: 500 16px/1.4 var(--ui);
+  background: radial-gradient(120vw 620px at 50% -60px, var(--room), var(--room-deep) 92%) no-repeat var(--room-deep);
+}
+h1, h2, p, ol { margin: 0; padding: 0; }
+ol { list-style: none; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+[hidden] { display: none !important; }
+noscript p { padding: 24px; }
