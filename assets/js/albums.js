@@ -16,7 +16,7 @@ window.ALBUMS = [
     labelLines: ["A Night", "at the Opera"],
     year: 1975,
     source: "youtube",
-    playlistId: "OLAK5uy_koCc1kMUgallTkTpmwe9CW6WjHFfUmX54",
+    playlistId: "PL2tMgWgIvcWn5te3mj638neB9Yd1nvFpW",
     theme: {
       font: "Bodoni Moda", scale: 1.06, tracking: "-0.01em",
       room: "#3a0d14", roomDeep: "#120508", light: "#ffcf8a",

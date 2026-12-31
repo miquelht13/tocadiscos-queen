@@ -63,17 +63,16 @@ Ya están puestas en `assets/js/albums.js`:
 
 | Álbum | `playlistId` | Lista |
 |---|---|---|
-| A Night at the Opera | `OLAK5uy_koCc1kMUgallTkTpmwe9CW6WjHFfUmX54` | [abrir](https://www.youtube.com/playlist?list=OLAK5uy_koCc1kMUgallTkTpmwe9CW6WjHFfUmX54) |
+| A Night at the Opera | `PL2tMgWgIvcWn5te3mj638neB9Yd1nvFpW` | [abrir](https://www.youtube.com/playlist?list=PL2tMgWgIvcWn5te3mj638neB9Yd1nvFpW) |
 | News of the World | `OLAK5uy_ne7YdFQaeaLrN3-2HCWCHBjSdk72wvSN0` | [abrir](https://www.youtube.com/playlist?list=OLAK5uy_ne7YdFQaeaLrN3-2HCWCHBjSdk72wvSN0) |
 | The Game | `OLAK5uy_mupS0Ux_gZ9LIVT0RR4IO-ovT4IZOCHwo` | [abrir](https://www.youtube.com/playlist?list=OLAK5uy_mupS0Ux_gZ9LIVT0RR4IO-ovT4IZOCHwo) |
 | The Works | `OLAK5uy_mpq9qD7FuzwNnXAOOxsdfm4z1cvUk_iPU` | [abrir](https://www.youtube.com/playlist?list=OLAK5uy_mpq9qD7FuzwNnXAOOxsdfm4z1cvUk_iPU) |
 | A Kind of Magic | `OLAK5uy_m6xtgSxDjAVEnQ4UP-Ga79cc47uJl31WY` | [abrir](https://www.youtube.com/playlist?list=OLAK5uy_m6xtgSxDjAVEnQ4UP-Ga79cc47uJl31WY) |
 | Innuendo | `OLAK5uy_kNqEuGwo4YYZ3NYQjhlJBERs6-FDGRZug` | [abrir](https://www.youtube.com/playlist?list=OLAK5uy_kNqEuGwo4YYZ3NYQjhlJBERs6-FDGRZug) |
 
-Son las listas de álbum que YouTube genera para Queen, no listas hechas a mano por el canal. Las localicé con un buscador y no las he podido reproducir. Dos detalles sin confirmar:
+La de A Night at the Opera es del canal Queen Official: mezcla vídeos oficiales y vídeos con la letra, y tiene 20 para 12 canciones. La web reconoce cada canción por el título del vídeo, respeta el orden del disco y deja las versiones en directo como último recurso.
 
-- **A Night at the Opera**: están las 12 canciones, pero en un resultado «Love of My Life» aparecía al final. La web la busca y la pone en su sitio.
-- **The Works**: vi las ocho primeras en orden; el título de la novena salía cortado.
+Las otras cinco son las listas de álbum que YouTube genera para Queen. En **The Works**, la novena canción está sin confirmar.
 
 Si una lista trae canciones extra al final, la web no las reproduce.
 

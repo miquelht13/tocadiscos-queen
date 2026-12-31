@@ -41,6 +41,12 @@
     return best ? best.i : null;
   }
 
+  /* Directos, karaokes y similares: solo se usan si no hay otra versión de la canción. */
+  function isAlternate(videoTitle, track) {
+    const rest = (" " + flat(videoTitle) + " ").replace(" " + bare(track.title) + " ", " ");
+    return /\b(live|en directo|montreal|wembley|hammersmith|odeon|milton keynes|budapest|hyde park|rainbow|earls court|karaoke|instrumental|acoustic|rehearsal|demo|making of|behind the|documentary|trailer|interview|teaser)\b/.test(rest);
+  }
+
   /* ---------- YouTube ---------- */
 
   let apiPromise = null;
@@ -66,6 +72,7 @@
       this.ids = [];          /* vídeo de cada posición de la lista */
       this.trackAt = {};      /* posición -> canción comprobada por su título */
       this.dead = new Set();  /* posiciones que no se pueden reproducir */
+      this.alt = {};          /* canción -> posición de una versión alternativa */
       this.lost = new Set();  /* canciones que no están o no se pueden reproducir */
       this.pos = 0; this.index = 0; this.target = 0;
       this.ready = false; this.hasPlayed = false; this.over = false;
@@ -107,19 +114,47 @@
       this.listTimer = setInterval(() => {
         const list = this.player.getPlaylist && this.player.getPlaylist();
         if (list && list.length) { clearInterval(this.listTimer); this.begin(list); }
-        else if (Date.now() - started > 15000) {
+        else if (Date.now() - started > (this.listError ? 6000 : 15000)) {
           clearInterval(this.listTimer);
-          this.fail("YouTube no ha cargado la lista. Puede ser privada, haberse borrado o tener mal el ID en albums.js.");
+          this.fail("YouTube no ha cargado la lista" + (this.listError ? " (error " + this.listError + ")" : "") + ". Puede ser privada, haberse borrado o tener mal el ID en albums.js.");
         }
       }, 200);
     }
 
-    begin(list) {
+    async begin(list) {
       const own = this.tracks.map((t) => t.youtubeId || null);
       this.ids = Array.from({ length: Math.max(list.length, own.length) }, (_, i) => own[i] || list[i] || null);
       this.ids.forEach((id, i) => { if (own[i]) this.trackAt[i] = i; if (!id) this.dead.add(i); });
+      this.long = list.length > own.length;
+      if (list.length) await this.readTitles();
       this.ready = true;
       this.goTrack(this.firstTarget || 0);
+    }
+
+    /* Pide los títulos antes de empezar, para no buscar a ciegas. Si YouTube no los da, se comprueban al sonar. */
+    async readTitles() {
+      const limit = Date.now() + 3000;
+      const read = async (pos) => {
+        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), Math.max(0, limit - Date.now()));
+        try {
+          const page = "https://www.youtube.com/watch?v=" + this.ids[pos];
+          const res = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(page), { signal: stop.signal });
+          if (res.ok) this.learn(pos, (await res.json()).title);
+          return true;
+        } catch (e) { return false; } finally { clearTimeout(timer); }
+      };
+      const todo = this.ids.map((_, p) => p).filter((p) => this.ids[p] && this.trackAt[p] === undefined);
+      if (todo.length && await read(todo[0])) await Promise.all(todo.slice(1).map(read));
+    }
+
+    /* Anota qué canción hay en una posición. null: ninguna del álbum, o una versión alternativa. */
+    learn(pos, title) {
+      let found = title ? matchTrack(title, this.tracks) : null;
+      if (found !== null && isAlternate(title, this.tracks[found])) {
+        if (this.alt[found] === undefined) this.alt[found] = pos;
+        found = null;
+      }
+      return (this.trackAt[pos] = found);
     }
 
     fail(text) { clearTimeout(this.blockTimer); this.ev.onNotice(text, "error"); this.ev.onStatus("error"); }
@@ -127,11 +162,22 @@
     /* Va a una canción del álbum. Si no se sabe dónde está, se prueba primero en su posición natural. */
     goTrack(i) {
       if (i >= this.tracks.length) return this.finish();
-      this.target = i; this.tried = new Set();
+      this.target = i; this.tried = new Set(); this.failCode = 0;
       const known = Object.keys(this.trackAt).find((p) => this.trackAt[p] === i && !this.dead.has(+p));
-      const pos = known === undefined ? i : +known;
+      const pos = known === undefined ? this.expected(i) : +known;
       if (this.dead.has(pos) || (known === undefined && this.trackAt[pos] !== undefined)) return this.search(pos);
       this.load(pos);
+    }
+
+    /* Posición probable: a partir de la última canción anterior ya localizada. */
+    expected(i) {
+      let best = null;
+      for (const p in this.trackAt) {
+        const t = this.trackAt[p];
+        if (t !== null && t < i && (best === null || t > this.trackAt[best])) best = p;
+      }
+      const guess = best === null ? i : +best + i - this.trackAt[best];
+      return guess < this.ids.length && this.trackAt[guess] === undefined ? guess : i;
     }
 
     load(pos) {
@@ -149,10 +195,13 @@
       const n = this.tracks.length;
       const free = this.ids.map((_, p) => p).filter((p) => !this.tried.has(p) && !this.dead.has(p) && this.trackAt[p] === undefined);
       const guess = found === undefined ? from : from + this.target - found;
-      const rank = (p) => (p === guess ? -2 : p === n - 1 ? -1 : p < n ? Math.abs(p - from) : 100 + p);
+      const rank = (p) => (p === guess ? -2 : this.long ? Math.abs(p - from) * 2 - (p > from ? 1 : 0) : p === n - 1 ? -1 : Math.abs(p - from));
       free.sort((x, y) => rank(x) - rank(y));
       if (free.length) { this.player.mute(); this.muted = true; return this.load(free[0]); }
-      this.giveUp(this.target, `«${this.tracks[this.target].title}» no está en la lista de YouTube.`);
+      const spare = this.alt[this.target];
+      if (spare !== undefined && !this.dead.has(spare)) { this.trackAt[spare] = this.target; return this.load(spare); }
+      const gone = this.failCode ? "no se puede ver fuera de YouTube." : "no está en la lista de YouTube.";
+      this.giveUp(this.target, `«${this.tracks[this.target].title}» ${gone}`);
     }
 
     sound() { if (this.muted) { this.muted = false; this.player.unMute(); } }
@@ -211,10 +260,9 @@
         if (!late) setTimeout(() => { if (this.pos === pos && !this.settled) this.checkTitle(true); }, 700);
         return true;
       }
-      const found = matchTrack(data.title, this.tracks);
-      this.trackAt[pos] = found;
+      const found = this.learn(pos, data.title);
       if (found !== null && found !== this.target) { this.search(pos, found); return false; }
-      if (found === null && pos >= this.tracks.length) { this.search(pos); return false; }
+      if (found === null && (this.long || this.alt[this.target] === pos)) { this.search(pos); return false; }
       this.settled = true; this.sound();
       if (found === null) { this.index = null; this.ev.onTrack({ index: null, title: data.title }); }
       return true;
@@ -236,12 +284,16 @@
 
     onError(code) {
       if (code === 153) return this.fail("YouTube ha rechazado el reproductor (error 153): no recibe la dirección de la página. Desactiva las extensiones de privacidad que oculten el «Referer» y recarga.");
-      if (!this.ready) { clearInterval(this.listTimer); return this.fail("YouTube no ha podido abrir la lista de este álbum (error " + code + ")."); }
+      /* Un primer vídeo bloqueado no impide que llegue el resto de la lista: se sigue esperando. */
+      if (!this.ready) { this.listError = code; return; }
       const pos = this.pos;
       if (this.dead.has(pos)) return;
       this.dead.add(pos);
-      /* En plena búsqueda, un vídeo caído no es necesariamente la canción que se busca. */
-      if (this.tried.size > 1) return this.search(pos);
+      this.failCode = code;
+      /* Puede haber otra versión de la misma canción en la lista. */
+      const other = Object.keys(this.trackAt).find((p) => this.trackAt[p] === this.target && !this.dead.has(+p));
+      if (other !== undefined) return this.load(+other);
+      if (this.long || this.tried.size > 1 || this.alt[this.target] !== undefined) return this.search(pos);
       const why = code === 101 || code === 150 ? "no se puede ver fuera de YouTube." : "no está disponible en YouTube.";
       this.giveUp(this.target, `«${this.tracks[this.target].title}» ${why}`);
     }
